@@ -270,28 +270,22 @@ const PieChart = ({ data, title, size = 160 }) => {
 };
 
 /* 교육 전후 변화 탭에서만 쓰는 조각들 */
-const StatTile = ({ label, before, after, delta, highlight }) => (
+const StatTile = ({ label, before, after, highlight }) => (
   <div style={{
     background: highlight ? "#eff6ff" : "#fff",
     border: `1px solid ${highlight ? "#bfdbfe" : "#e5e7eb"}`,
     borderRadius: 12, padding: 18,
   }}>
     <p style={{
-      fontSize: 12, fontWeight: 700, color: "#111827", margin: "0 0 10px",
+      fontSize: 12, fontWeight: 700, color: "#111827", margin: "0 0 12px",
       letterSpacing: 0.3, lineHeight: 1.45, minHeight: 34,
     }}>{label}</p>
     <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
       {/* 이전 값은 취소선으로 구분한다 — 색이 아니라 형태가 구분을 담당 */}
       <span style={{ fontSize: 15, color: "#111827", textDecoration: "line-through", opacity: 0.55 }}>{before}</span>
       <span style={{ fontSize: 13, color: "#111827", opacity: 0.55 }}>→</span>
-      <span style={{ fontSize: 26, fontWeight: 800, color: "#111827" }}>{after}</span>
+      <span style={{ fontSize: 28, fontWeight: 800, color: "#111827" }}>{after}</span>
     </div>
-    {delta && (
-      <p style={{
-        margin: "10px 0 0", paddingTop: 9, borderTop: "1px solid #e5e7eb",
-        fontSize: 12.5, fontWeight: 700, color: "#111827",
-      }}>{delta}</p>
-    )}
   </div>
 );
 
@@ -380,8 +374,24 @@ export default function SurveyDashboard() {
 
   return (
     <div style={{ fontFamily: "'Pretendard', -apple-system, sans-serif", maxWidth: 920, margin: "0 auto", padding: "28px 20px" }}>
+      {/* 브랜드 워드마크. 로고가 이미지가 아니라 자간이 넓은 워드마크라
+          텍스트로 조판했다 — 어느 배율에서도 선명하고 별도 파일이 필요 없다.
+          실제 로고 파일을 쓰려면 이 블록을 <img>로 교체하면 된다. */}
+      <div style={{
+        display: "flex", justifyContent: "center",
+        padding: "18px 0 22px", borderBottom: "1px solid #e5e7eb", marginBottom: 26,
+      }}>
+        <div role="img" aria-label="FACADE PATTERN" style={{
+          display: "flex", flexDirection: "column", alignItems: "center",
+          gap: 5, color: "#111827", lineHeight: 1,
+        }}>
+          <span aria-hidden="true" style={{ fontSize: 17, fontWeight: 300, letterSpacing: "0.34em", textIndent: "0.34em" }}>FACADE</span>
+          <span aria-hidden="true" style={{ fontSize: 17, fontWeight: 300, letterSpacing: "0.34em", textIndent: "0.34em" }}>PATTERN</span>
+        </div>
+      </div>
+
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: "#111827", margin: 0 }}>파사드패턴 AI/AX 교육 결과</h1>
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: "#111827", margin: 0 }}>FACADE PATTERN 사전/사후 역량 비교 및 실습 결과물</h1>
         <p style={{ fontSize: 14, color: "#6b7280", margin: "4px 0 0" }}>
           사전설문 {surveyData.length}명 · 2026.07.02~07.07
           <span style={{ margin: "0 8px", color: "#d1d5db" }}>|</span>
@@ -408,13 +418,12 @@ export default function SurveyDashboard() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
             <StatTile highlight
               label="클로드코드 바이브코딩 직접 실행"
-              before="0명" after="5명" delta="전원 가능 · +5명" />
+              before="0명" after="5명" />
             {HEADLINE_ITEMS.map((k) => (
               <StatTile key={k}
                 label={ITEM_LABELS[k]}
                 before={fmt1(itemMean(k, "pre"))}
-                after={fmt1(itemMean(k, "post"))}
-                delta={`+${fmt1(itemMean(k, "post") - itemMean(k, "pre"))} 상승 · 5점 척도`} />
+                after={fmt1(itemMean(k, "post"))} />
             ))}
           </div>
 
