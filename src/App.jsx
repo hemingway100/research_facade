@@ -561,9 +561,11 @@ export default function SurveyDashboard() {
           <div className="avoid-break" style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 16px" }}>참가자별 역량 문항 사전/사후</h3>
             <div style={{ display: "grid", gap: 14 }}>
+              {/* 변화량 표기를 걷어냈으므로 점선 테두리(변화 없음 표시)도 함께 없앴다.
+                  설명 없는 시각적 구분만 남으면 읽는 사람이 의미를 추측하게 된다. */}
               {withPre.slice().sort((a, b) => b.delta - a.delta).map((p) => (
-                <div key={p.name} style={{
-                  border: `1px ${p.noChange ? "dashed" : "solid"} #e5e7eb`, borderRadius: 10, overflow: "hidden",
+                <div key={p.name} className="avoid-break" style={{
+                  border: "1px solid #e5e7eb", borderRadius: 10, overflow: "hidden",
                 }}>
                   <div style={{
                     display: "flex", justifyContent: "space-between", alignItems: "baseline",
@@ -582,10 +584,6 @@ export default function SurveyDashboard() {
                     </span>
                     <span style={{ fontSize: 12.5, color: "#6b7280" }}>
                       평균 {fmt1(p.preMean)} → <b style={{ color: "#111827", fontSize: 14 }}>{fmt1(p.postMean)}</b>
-                      <span style={{
-                        marginLeft: 10, fontWeight: 700,
-                        color: p.delta > 0 ? "#15803d" : "#9ca3af",
-                      }}>{p.delta > 0 ? `+${fmt1(p.delta)}` : "변화 없음"}</span>
                     </span>
                   </div>
                   {/* 참가자별 참고 문구. partial(참여 사정)은 주의 톤,
@@ -602,10 +600,10 @@ export default function SurveyDashboard() {
                   )}
                   <div>
                     {POST_QUESTIONS.map((q, k) => {
-                      const a = p.pre[k], b = p.post[k], d = b - a;
+                      const a = p.pre[k], b = p.post[k];
                       return (
                         <div key={k} style={{
-                          display: "grid", gridTemplateColumns: "28px 1fr 110px 74px 34px",
+                          display: "grid", gridTemplateColumns: "28px 1fr 110px 74px",
                           alignItems: "center", gap: 10, padding: "10px 14px",
                           borderBottom: k < POST_QUESTIONS.length - 1 ? "1px solid #f3f4f6" : "none",
                         }}>
@@ -615,10 +613,6 @@ export default function SurveyDashboard() {
                           <span style={{ fontSize: 12.5, color: "#6b7280", whiteSpace: "nowrap", textAlign: "right" }}>
                             {a} <span style={{ color: "#d1d5db" }}>→</span> <b style={{ color: "#111827", fontSize: 14 }}>{b}</b>
                           </span>
-                          <span style={{
-                            fontSize: 12, fontWeight: 700, textAlign: "right",
-                            color: d > 0 ? "#15803d" : "#d1d5db",
-                          }}>{d > 0 ? `+${d}` : "–"}</span>
                         </div>
                       );
                     })}
