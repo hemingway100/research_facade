@@ -104,6 +104,7 @@ const POST_QUESTIONS = [
 const postData = [
   {
     name: "구현수",
+    expect: [4, 5, 4], timeSaving: "주 1~2시간",
     pre: [3, 1, 1, 3, 2, 1, 4], post: [5, 4, 4, 4, 4, 4, 4],
     understood: true, followUp: true,
     applyPlan: "매출 대시보드 생성",
@@ -111,6 +112,7 @@ const postData = [
   },
   {
     name: "하유진",
+    expect: [4, 5, 4], timeSaving: "주 3~5시간",
     pre: [3, 1, 1, 4, 4, 1, 3], post: [4, 5, 5, 4, 4, 4, 4],
     understood: true, followUp: true,
     applyPlan: "컨텐츠 지표 수집 자동화 및 분석 대시보드 구축",
@@ -118,6 +120,7 @@ const postData = [
   },
   {
     name: "김민지",
+    expect: [4, 4, 4], timeSaving: "주 3~5시간",
     pre: [4, 3, 3, 4, 4, 2, 4], post: [5, 4, 4, 4, 4, 4, 4],
     understood: true, followUp: true,
     applyPlan: "컨텐츠 성과지표 작성 및 인사이트 도출 자동화 / 컨텐츠 발행 전후 판매율 비교",
@@ -125,6 +128,7 @@ const postData = [
   },
   {
     name: "박홍근",
+    expect: [4, 4, 4], timeSaving: "주 3~5시간",
     pre: [3, 3, 3, 3, 3, 3, 3], post: [3, 3, 3, 3, 3, 3, 3],
     understood: true, followUp: true,
     applyPlan: "이미 사용중인 대시보드 더 활성화",
@@ -132,6 +136,7 @@ const postData = [
   },
   {
     name: "이연주",
+    expect: [3, 3, 3], timeSaving: "주 3~5시간",
     pre: [4, 4, 3, 4, 4, 4, 4], post: [4, 4, 3, 4, 4, 4, 4],
     understood: true, followUp: true,
     applyPlan: "주간 매출 리포터 집계 및 대시보드화",
@@ -142,6 +147,17 @@ const postData = [
     partialNote: "업무 일정으로 일부 세션 참여",
   },
 ];
+
+/* 교육 내용 활용 기대 효과 (5점 척도) 및 주당 예상 절감 시간 */
+const EXPECT_QUESTIONS = [
+  { short: "산출물 품질 향상", full: "클로드코드 활용으로 업무 산출물의 품질(정확도, 완성도)이 향상될 것이다" },
+  { short: "데이터 분석·시각화 속도", full: "클로드코드 활용으로 의사결정에 필요한 데이터 분석·시각화 속도가 빨라질 것이다" },
+  { short: "신규 도구 직접 제작", full: "클로드코드 활용으로 신규 업무 도구나 시스템을 직접 만들어 업무에 투입할 수 있을 것이다" },
+];
+
+/* 절감 시간은 구간 선택지다. 막대 높이는 구간의 순서를 나타낼 뿐이므로
+   실제 구간 문구를 막대 위에 그대로 적어 오해가 없게 한다. */
+const TIME_RANK = { "주 1~2시간": 1, "주 3~5시간": 2, "주 6~10시간": 3, "주 10시간 이상": 4 };
 
 const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const fmt1 = (v) => v.toFixed(2);
@@ -275,6 +291,49 @@ const ScaleTrack = ({ pre, post }) => {
   );
 };
 
+/* 참가자별 세로막대. 길이가 값을 뜻하므로 축은 0에서 시작한다.
+   막대 위 캡에 값을 적고, 아래 축에는 참가자 이름을 둔다. */
+const ColumnChart = ({ items, max, plotH = 128, capLabel }) => (
+  <div>
+    <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: plotH, position: "relative" }}>
+      {/* 눈금선 — 실선 헤어라인, 후퇴 */}
+      {Array.from({ length: max + 1 }, (_, t) => (
+        <div key={t} style={{
+          position: "absolute", left: 0, right: 0, bottom: (t / max) * plotH,
+          height: 1, background: t === 0 ? "#d1d5db" : "#f3f4f6",
+        }} />
+      ))}
+      {items.map((it) => (
+        <div key={it.name} style={{
+          flex: 1, display: "flex", flexDirection: "column", alignItems: "center",
+          justifyContent: "flex-end", height: "100%", position: "relative", zIndex: 1,
+        }}>
+          <span style={{ fontSize: 11.5, fontWeight: 700, color: "#111827", marginBottom: 4 }}>
+            {capLabel ? capLabel(it) : it.value}
+          </span>
+          <div style={{
+            width: "100%", maxWidth: 24,
+            height: Math.max(2, (it.value / max) * (plotH - 22)),
+            background: "#3b82f6", borderRadius: "4px 4px 0 0",
+          }} />
+        </div>
+      ))}
+    </div>
+    <div style={{ display: "flex", gap: 8, marginTop: 8, borderTop: "1px solid #e5e7eb", paddingTop: 8 }}>
+      {items.map((it) => (
+        <div key={it.name} style={{ flex: 1, textAlign: "center" }}>
+          <span style={{ fontSize: 11.5, color: "#111827" }}>{it.name}</span>
+          {it.partial && (
+            <span style={{ display: "block", fontSize: 9.5, color: "#b45309", lineHeight: 1.3, marginTop: 1 }}>
+              일부 세션
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
 const tabs = ["교육 전후 설문 결과", "개인별 프로필", "역량 진단 매트릭스", "종합 분석"];
 
 export default function SurveyDashboard() {
@@ -365,6 +424,44 @@ export default function SurveyDashboard() {
                   }}>스스로 할 수 있다</span>
                 </div>
               ))}
+            </div>
+          </div>
+
+          {/* 기대 효과 · 예상 절감 시간 */}
+          <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
+            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 4px" }}>교육 내용 활용 기대 효과 및 예상 절감 시간</h3>
+            <p style={{ fontSize: 12.5, color: "#6b7280", margin: "0 0 20px", lineHeight: 1.6 }}>
+              교육 후 설문 · 참가자별 응답
+            </p>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 24 }}>
+              {EXPECT_QUESTIONS.map((q, k) => (
+                <div key={q.short}>
+                  <p style={{ fontSize: 12.5, fontWeight: 700, color: "#111827", margin: "0 0 2px" }}>{q.short}</p>
+                  <p style={{ fontSize: 11, color: "#9ca3af", margin: "0 0 12px", lineHeight: 1.5 }}>
+                    5점 척도 · 5에 가까울수록 강하게 동의
+                  </p>
+                  <ColumnChart
+                    max={5}
+                    items={withPre.map((p) => ({ name: p.name, value: p.expect[k], partial: p.partial }))}
+                  />
+                </div>
+              ))}
+
+              <div>
+                <p style={{ fontSize: 12.5, fontWeight: 700, color: "#111827", margin: "0 0 2px" }}>주당 예상 절감 시간</p>
+                <p style={{ fontSize: 11, color: "#9ca3af", margin: "0 0 12px", lineHeight: 1.5 }}>
+                  구간 선택 · 막대 높이는 구간의 순서
+                </p>
+                <ColumnChart
+                  max={4}
+                  capLabel={(it) => it.label}
+                  items={withPre.map((p) => ({
+                    name: p.name, value: TIME_RANK[p.timeSaving] || 0,
+                    label: p.timeSaving.replace("주 ", ""), partial: p.partial,
+                  }))}
+                />
+              </div>
             </div>
           </div>
 
