@@ -443,9 +443,13 @@ export default function SurveyDashboard() {
         <div style={{ display: "grid", gap: 24 }}>
 
           {/* 핵심 전환 */}
-          <p style={{ fontSize: 12, color: "#6b7280", margin: "0 0 10px" }}>
-            실습 전 과정 이수 {COMPLETERS.length}명 기준
-            {EXCLUDED.length > 0 && ` · ${EXCLUDED.map((p) => p.name).join(", ")} 제외`}
+          {/* 집계 기준은 남긴다 — 아래 참가자별 섹션은 5명이라 기준을 밝히지 않으면
+              같은 화면에서 숫자가 어긋나 보인다. 다만 특정인을 지목하지는 않는다. */}
+          <p style={{
+            fontSize: 11.5, fontWeight: 600, color: "#6b7280",
+            margin: "0 0 8px", letterSpacing: 0.2,
+          }}>
+            실습 완주 {COMPLETERS.length}명 기준
           </p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
             <StatTile highlight
