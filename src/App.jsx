@@ -382,10 +382,7 @@ export default function SurveyDashboard() {
 
           {/* 바이브코딩 인지 전환 */}
           <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
-            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 4px" }}>클로드코드 바이브코딩 전/후 결과</h3>
-            <p style={{ fontSize: 12.5, color: "#6b7280", margin: "0 0 16px", lineHeight: 1.6 }}>
-              사전 설문(7/2~7/7)과 사후 설문(7/13~7/16)이 <b style={{ color: "#374151" }}>같은 개념을 같은 사람에게</b> 두 시점에 물은 항목입니다.
-            </p>
+            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 16px" }}>클로드코드 바이브코딩 전/후 결과</h3>
 
             {/* 열 머리글 */}
             <div style={{
@@ -393,9 +390,9 @@ export default function SurveyDashboard() {
               gap: 12, padding: "0 14px 8px", borderBottom: "1px solid #e5e7eb", marginBottom: 8,
             }}>
               <span />
-              <span style={{ fontSize: 12, fontWeight: 700, color: "#6b7280", textAlign: "center", letterSpacing: 0.3 }}>교육 전</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#6b7280", textAlign: "center", letterSpacing: 0.3 }}>교육 전 응답</span>
               <span />
-              <span style={{ fontSize: 12, fontWeight: 700, color: "#1d4ed8", textAlign: "center", letterSpacing: 0.3 }}>교육 후</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#1d4ed8", textAlign: "center", letterSpacing: 0.3 }}>교육 후 응답</span>
             </div>
 
             <div style={{ display: "grid", gap: 8 }}>
@@ -431,16 +428,13 @@ export default function SurveyDashboard() {
           <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 4px" }}>교육 내용 활용 기대 효과 및 예상 절감 시간</h3>
             <p style={{ fontSize: 12.5, color: "#6b7280", margin: "0 0 20px", lineHeight: 1.6 }}>
-              교육 후 설문 · 참가자별 응답
+              교육 후 설문 · 참가자별 응답 (5점 척도 · 5에 가까울수록 강하게 동의)
             </p>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 24 }}>
               {EXPECT_QUESTIONS.map((q, k) => (
                 <div key={q.short}>
-                  <p style={{ fontSize: 12.5, fontWeight: 700, color: "#111827", margin: "0 0 2px" }}>{q.short}</p>
-                  <p style={{ fontSize: 11, color: "#9ca3af", margin: "0 0 12px", lineHeight: 1.5 }}>
-                    5점 척도 · 5에 가까울수록 강하게 동의
-                  </p>
+                  <p style={{ fontSize: 12.5, fontWeight: 700, color: "#111827", margin: "0 0 12px" }}>{q.short}</p>
                   <ColumnChart
                     max={5}
                     items={withPre.map((p) => ({ name: p.name, value: p.expect[k], partial: p.partial }))}
@@ -449,10 +443,7 @@ export default function SurveyDashboard() {
               ))}
 
               <div>
-                <p style={{ fontSize: 12.5, fontWeight: 700, color: "#111827", margin: "0 0 2px" }}>주당 예상 절감 시간</p>
-                <p style={{ fontSize: 11, color: "#9ca3af", margin: "0 0 12px", lineHeight: 1.5 }}>
-                  구간 선택 · 막대 높이는 구간의 순서
-                </p>
+                <p style={{ fontSize: 12.5, fontWeight: 700, color: "#111827", margin: "0 0 12px" }}>주당 예상 절감 시간</p>
                 <ColumnChart
                   max={4}
                   capLabel={(it) => it.label}
