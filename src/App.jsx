@@ -163,6 +163,26 @@ const TIME_RANK = { "주 1~2시간": 1, "주 3~5시간": 2, "주 6~10시간": 3,
 
 const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const fmt1 = (v) => v.toFixed(2);
+
+/* 문항 k의 사전/사후 전체 평균. 값을 박아두지 않고 postData에서 계산해
+   응답이 갱신되면 상단 카드도 함께 따라오게 한다. */
+const itemMean = (k, which) => avg(postData.map((p) => p[which][k]));
+
+/* 상단 카드에 올릴 문항 — 상승폭 상위 3개(전부 +1.60, '직접 만드는' 역량).
+   교육 전 가장 낮았던 영역이 그대로 최대 상승한 지점이라 전후 대비가 가장 크다. */
+const ITEM_LABELS = [
+  "프롬프트로 원하는 결과물 얻기",
+  "업무용 웹페이지·사내 도구 직접 제작",
+  "업무 대시보드 구축",
+  "반복 업무 자동화",
+  "결과물 오류 검토·수정 지시",
+  "외부 API 연동·데이터 수집·분석",
+  "개선 영역 파악",
+];
+const HEADLINE_ITEMS = ITEM_LABELS
+  .map((_, k) => k)
+  .sort((a, b) => (itemMean(b, "post") - itemMean(b, "pre")) - (itemMean(a, "post") - itemMean(a, "pre")))
+  .slice(0, 3);
 const withPre = postData.map((p) => {
   const base = surveyData.find((s) => s.name === p.name);
   const preM = avg(p.pre), postM = avg(p.post);
@@ -250,19 +270,28 @@ const PieChart = ({ data, title, size = 160 }) => {
 };
 
 /* 교육 전후 변화 탭에서만 쓰는 조각들 */
-const StatTile = ({ label, before, after, highlight }) => (
+const StatTile = ({ label, before, after, delta, highlight }) => (
   <div style={{
     background: highlight ? "#eff6ff" : "#fff",
     border: `1px solid ${highlight ? "#bfdbfe" : "#e5e7eb"}`,
     borderRadius: 12, padding: 18,
   }}>
-    <p style={{ fontSize: 12, fontWeight: 700, color: "#111827", margin: "0 0 10px", letterSpacing: 0.3 }}>{label}</p>
+    <p style={{
+      fontSize: 12, fontWeight: 700, color: "#111827", margin: "0 0 10px",
+      letterSpacing: 0.3, lineHeight: 1.45, minHeight: 34,
+    }}>{label}</p>
     <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
       {/* 이전 값은 취소선으로 구분한다 — 색이 아니라 형태가 구분을 담당 */}
       <span style={{ fontSize: 15, color: "#111827", textDecoration: "line-through", opacity: 0.55 }}>{before}</span>
       <span style={{ fontSize: 13, color: "#111827", opacity: 0.55 }}>→</span>
-      <span style={{ fontSize: 24, fontWeight: 800, color: "#111827" }}>{after}</span>
+      <span style={{ fontSize: 26, fontWeight: 800, color: "#111827" }}>{after}</span>
     </div>
+    {delta && (
+      <p style={{
+        margin: "10px 0 0", paddingTop: 9, borderTop: "1px solid #e5e7eb",
+        fontSize: 12.5, fontWeight: 700, color: "#111827",
+      }}>{delta}</p>
+    )}
   </div>
 );
 
@@ -377,9 +406,16 @@ export default function SurveyDashboard() {
 
           {/* 핵심 전환 */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
-            <StatTile highlight label="바이브코딩 직접 활용" before="0명 / 5명" after="5명 / 5명" />
-            <StatTile label="역량 자기평가 평균" before="2.97" after="3.89" />
-            <StatTile label="코딩 경험 없이 시작" before="3명 / 5명" after="전원 산출물 계획 수립" />
+            <StatTile highlight
+              label="클로드코드 바이브코딩 직접 실행"
+              before="0명" after="5명" delta="전원 가능 · +5명" />
+            {HEADLINE_ITEMS.map((k) => (
+              <StatTile key={k}
+                label={ITEM_LABELS[k]}
+                before={fmt1(itemMean(k, "pre"))}
+                after={fmt1(itemMean(k, "post"))}
+                delta={`+${fmt1(itemMean(k, "post") - itemMean(k, "pre"))} 상승 · 5점 척도`} />
+            ))}
           </div>
 
           {/* 바이브코딩 인지 전환 */}
