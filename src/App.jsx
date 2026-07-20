@@ -136,10 +136,10 @@ const postData = [
     understood: true, followUp: true,
     applyPlan: "주간 매출 리포터 집계 및 대시보드화",
     outcome: "",
-    /* 업무 사유로 교육 중간에 이탈 — 실습 전 과정을 이수하지 못했다.
+    /* 업무 일정으로 실습 후반부에 참여하지 못했다.
        역량 변화가 0인 것을 '교육 효과 없음'으로 읽으면 안 되는 이유. */
     partial: true,
-    partialNote: "업무 사유로 교육 중간 이탈",
+    partialNote: "업무 일정으로 일부 세션 참여",
   },
 ];
 
@@ -232,19 +232,19 @@ const PieChart = ({ data, title, size = 160 }) => {
 };
 
 /* 교육 전후 변화 탭에서만 쓰는 조각들 */
-const StatTile = ({ label, before, after, note, highlight }) => (
+const StatTile = ({ label, before, after, highlight }) => (
   <div style={{
     background: highlight ? "#eff6ff" : "#fff",
     border: `1px solid ${highlight ? "#bfdbfe" : "#e5e7eb"}`,
     borderRadius: 12, padding: 18,
   }}>
-    <p style={{ fontSize: 12, fontWeight: 700, color: "#6b7280", margin: "0 0 10px", letterSpacing: 0.3 }}>{label}</p>
+    <p style={{ fontSize: 12, fontWeight: 700, color: "#111827", margin: "0 0 10px", letterSpacing: 0.3 }}>{label}</p>
     <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-      <span style={{ fontSize: 15, color: "#9ca3af", textDecoration: "line-through" }}>{before}</span>
-      <span style={{ fontSize: 13, color: "#9ca3af" }}>→</span>
-      <span style={{ fontSize: 24, fontWeight: 800, color: highlight ? "#1d4ed8" : "#111827" }}>{after}</span>
+      {/* 이전 값은 취소선으로 구분한다 — 색이 아니라 형태가 구분을 담당 */}
+      <span style={{ fontSize: 15, color: "#111827", textDecoration: "line-through", opacity: 0.55 }}>{before}</span>
+      <span style={{ fontSize: 13, color: "#111827", opacity: 0.55 }}>→</span>
+      <span style={{ fontSize: 24, fontWeight: 800, color: "#111827" }}>{after}</span>
     </div>
-    {note && <p style={{ fontSize: 12, color: "#6b7280", margin: "8px 0 0", lineHeight: 1.5 }}>{note}</p>}
   </div>
 );
 
@@ -275,7 +275,7 @@ const ScaleTrack = ({ pre, post }) => {
   );
 };
 
-const tabs = ["교육 전후 변화", "개인별 프로필", "역량 진단 매트릭스", "종합 분석"];
+const tabs = ["교육 전후 설문 결과", "개인별 프로필", "역량 진단 매트릭스", "종합 분석"];
 
 export default function SurveyDashboard() {
   const [activeTab, setActiveTab] = useState(0);
@@ -316,12 +316,9 @@ export default function SurveyDashboard() {
 
           {/* 핵심 전환 */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
-            <StatTile highlight label="바이브코딩 직접 활용" before="0명 / 5명" after="5명 / 5명"
-              note="교육 전 5명 전원이 해본 적 없음 (2명은 용어 자체를 처음 들음)" />
-            <StatTile label="역량 자기평가 평균" before="2.97" after="3.89"
-              note="7개 문항 · 5점 척도 · +0.91" />
-            <StatTile label="코딩 경험 없이 시작" before="3명 / 5명" after="전원 산출물 계획 수립"
-              note="박홍근·김민지·이연주는 사전 설문에서 코딩 경험 '전혀 없음'" />
+            <StatTile highlight label="바이브코딩 직접 활용" before="0명 / 5명" after="5명 / 5명" />
+            <StatTile label="역량 자기평가 평균" before="2.97" after="3.89" />
+            <StatTile label="코딩 경험 없이 시작" before="3명 / 5명" after="전원 산출물 계획 수립" />
           </div>
 
           {/* 바이브코딩 인지 전환 */}
@@ -353,7 +350,7 @@ export default function SurveyDashboard() {
                     {p.partial && (
                       <span style={{
                         display: "block", fontSize: 10.5, color: "#b45309", marginTop: 2, lineHeight: 1.3,
-                      }}>중도 이탈</span>
+                      }}>일부 세션 참여</span>
                     )}
                   </span>
                   <span style={{
@@ -443,7 +440,7 @@ export default function SurveyDashboard() {
                       margin: 0, padding: "9px 14px", fontSize: 12, lineHeight: 1.6,
                       color: "#92400e", background: "#fffbeb", borderBottom: "1px solid #fde68a",
                     }}>
-                      실습 전 과정을 이수하지 못했습니다. 변화량 0을 교육 효과로 해석하기 어렵습니다.
+                      업무 일정이 겹쳐 실습 후반부에는 함께하지 못했습니다. 이 점을 감안해 변화량을 읽어주세요.
                     </p>
                   )}
                   <div>
