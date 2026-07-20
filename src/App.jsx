@@ -136,6 +136,10 @@ const postData = [
     understood: true, followUp: true,
     applyPlan: "주간 매출 리포터 집계 및 대시보드화",
     outcome: "",
+    /* 업무 사유로 교육 중간에 이탈 — 실습 전 과정을 이수하지 못했다.
+       역량 변화가 0인 것을 '교육 효과 없음'으로 읽으면 안 되는 이유. */
+    partial: true,
+    partialNote: "업무 사유로 교육 중간 이탈",
   },
 ];
 
@@ -318,29 +322,46 @@ export default function SurveyDashboard() {
               note="7개 문항 · 5점 척도 · +0.91" />
             <StatTile label="코딩 경험 없이 시작" before="3명 / 5명" after="전원 산출물 계획 수립"
               note="박홍근·김민지·이연주는 사전 설문에서 코딩 경험 '전혀 없음'" />
-            <StatTile label="후속 활용 의향" before="—" after="5명 / 5명"
-              note="Slack Follow-Up 참여 및 지속 활용 의향" />
           </div>
 
           {/* 바이브코딩 인지 전환 */}
           <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
-            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 4px" }}>바이브코딩 인지도 전환</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 4px" }}>클로드코드 바이브코딩 전/후 결과</h3>
             <p style={{ fontSize: 12.5, color: "#6b7280", margin: "0 0 16px", lineHeight: 1.6 }}>
               사전 설문(7/2~7/7)과 사후 설문(7/13~7/16)이 <b style={{ color: "#374151" }}>같은 개념을 같은 사람에게</b> 두 시점에 물은 항목입니다.
             </p>
+
+            {/* 열 머리글 */}
+            <div style={{
+              display: "grid", gridTemplateColumns: "104px 1fr 24px 1fr", alignItems: "center",
+              gap: 12, padding: "0 14px 8px", borderBottom: "1px solid #e5e7eb", marginBottom: 8,
+            }}>
+              <span />
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#6b7280", textAlign: "center", letterSpacing: 0.3 }}>교육 전</span>
+              <span />
+              <span style={{ fontSize: 12, fontWeight: 700, color: "#1d4ed8", textAlign: "center", letterSpacing: 0.3 }}>교육 후</span>
+            </div>
+
             <div style={{ display: "grid", gap: 8 }}>
               {withPre.map((p) => (
                 <div key={p.name} style={{
-                  display: "grid", gridTemplateColumns: "84px 1fr auto 1fr", alignItems: "center",
+                  display: "grid", gridTemplateColumns: "104px 1fr 24px 1fr", alignItems: "center",
                   gap: 12, padding: "10px 14px", background: "#f9fafb", borderRadius: 8,
                 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: "#111827" }}>{p.name}</span>
+                  <span>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: "#111827" }}>{p.name}</span>
+                    {p.partial && (
+                      <span style={{
+                        display: "block", fontSize: 10.5, color: "#b45309", marginTop: 2, lineHeight: 1.3,
+                      }}>중도 이탈</span>
+                    )}
+                  </span>
                   <span style={{
                     fontSize: 12, padding: "4px 10px", borderRadius: 10, textAlign: "center",
                     background: p.vibeCoding === "처음 듣는다" ? "#fee2e2" : "#fef9c3",
                     color: p.vibeCoding === "처음 듣는다" ? "#991b1b" : "#854d0e",
                   }}>{p.vibeCoding}</span>
-                  <span style={{ fontSize: 13, color: "#9ca3af" }}>→</span>
+                  <span style={{ fontSize: 13, color: "#9ca3af", textAlign: "center" }}>→</span>
                   <span style={{
                     fontSize: 12, fontWeight: 600, padding: "4px 10px", borderRadius: 10, textAlign: "center",
                     background: "#dcfce7", color: "#166534",
@@ -402,6 +423,12 @@ export default function SurveyDashboard() {
                     <span>
                       <span style={{ fontSize: 13.5, fontWeight: 700, color: "#111827" }}>{p.name}</span>
                       <span style={{ fontSize: 11.5, color: "#9ca3af", marginLeft: 8 }}>{p.team}</span>
+                      {p.partial && (
+                        <span style={{
+                          marginLeft: 8, fontSize: 11, fontWeight: 600, padding: "2px 8px",
+                          borderRadius: 8, background: "#fef3c7", color: "#b45309",
+                        }}>{p.partialNote}</span>
+                      )}
                     </span>
                     <span style={{ fontSize: 12.5, color: "#6b7280" }}>
                       평균 {fmt1(p.preMean)} → <b style={{ color: "#111827", fontSize: 14 }}>{fmt1(p.postMean)}</b>
@@ -411,6 +438,14 @@ export default function SurveyDashboard() {
                       }}>{p.delta > 0 ? `+${fmt1(p.delta)}` : "변화 없음"}</span>
                     </span>
                   </div>
+                  {p.partial && (
+                    <p style={{
+                      margin: 0, padding: "9px 14px", fontSize: 12, lineHeight: 1.6,
+                      color: "#92400e", background: "#fffbeb", borderBottom: "1px solid #fde68a",
+                    }}>
+                      실습 전 과정을 이수하지 못했습니다. 변화량 0을 교육 효과로 해석하기 어렵습니다.
+                    </p>
+                  )}
                   <div>
                     {POST_QUESTIONS.map((q, k) => {
                       const a = p.pre[k], b = p.post[k], d = b - a;
@@ -439,29 +474,6 @@ export default function SurveyDashboard() {
             </div>
           </div>
 
-          {/* 읽는 법 */}
-          <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 12, padding: 20 }}>
-            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#92400e", margin: "0 0 12px" }}>이 비교를 읽을 때</h3>
-            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, color: "#78350f", lineHeight: 1.9 }}>
-              <li>
-                사전 설문 7명 중 <b>5명이 사후에도 응답</b>했습니다. 김소연·강수경은 사후 미응답이라
-                전후 비교에서 제외했고, 사전 현황 탭에는 7명 전원이 그대로 있습니다.
-              </li>
-              <li>
-                사전 설문의 역량 진단(VS Code·터미널·DB 등 4점 척도)과 위 역량 문항(5점 척도)은
-                <b> 서로 다른 측정 도구</b>입니다. 두 점수를 하나의 선으로 잇지 않았습니다.
-                직접 비교한 것은 같은 개념을 물은 <b>바이브코딩 인지도</b>와, 사후 설문 안에서
-                전/후를 함께 받은 <b>역량 7문항</b>입니다.
-              </li>
-              <li>
-                박홍근·이연주는 역량 점수를 전 문항 동일하게 적어 수치상 변화가 0입니다.
-                다만 박홍근은 사전에 <b>“데이터 대시보드 부재”</b>라고 했던 것이 사후에
-                <b> “이미 사용중인 대시보드”</b>로 바뀌었습니다. 점수는 안 움직였지만 업무 상태는 달라진 경우로,
-                자기평가 점수만으로 성과를 판단하기 어렵다는 사례입니다.
-              </li>
-              <li>응답자가 5명이므로 백분율보다 <b>실제 인원수</b>가 정확합니다.</li>
-            </ul>
-          </div>
         </div>
       )}
 
