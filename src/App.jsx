@@ -359,7 +359,7 @@ const ColumnChart = ({ items, max, plotH = 128, capLabel }) => (
   </div>
 );
 
-const tabs = ["교육 전후 설문 결과", "개별 사전 설문 결과", "역량 진단 매트릭스", "종합 분석"];
+const tabs = ["교육 전후 설문 결과", "개별 사전 설문 결과", "개별 활용도 사전 조사", "사전 결과 종합 분석"];
 
 export default function SurveyDashboard() {
   const [activeTab, setActiveTab] = useState(0);
