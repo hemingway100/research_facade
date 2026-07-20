@@ -443,14 +443,8 @@ export default function SurveyDashboard() {
         <div style={{ display: "grid", gap: 24 }}>
 
           {/* 핵심 전환 */}
-          {/* 집계 기준은 남긴다 — 아래 참가자별 섹션은 5명이라 기준을 밝히지 않으면
-              같은 화면에서 숫자가 어긋나 보인다. 다만 특정인을 지목하지는 않는다. */}
-          <p style={{
-            fontSize: 11.5, fontWeight: 600, color: "#6b7280",
-            margin: "0 0 8px", letterSpacing: 0.2,
-          }}>
-            실습 완주 {COMPLETERS.length}명 기준
-          </p>
+          {/* 카드는 COMPLETERS(실습 완주자) 기준으로 집계한다.
+              화면 표기는 빼두었고, 근거는 참가자별 섹션의 '일부 세션 참여' 표시가 담당한다. */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
             <StatTile highlight
               label="클로드코드 바이브코딩 직접 실행"
