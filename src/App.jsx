@@ -80,6 +80,82 @@ const surveyData = [
   }
 ];
 
+/* ─────────────────────────────────────────────────────────────
+   교육 후 설문 (2026.07.13 ~ 07.16, 응답 5명)
+
+   사전 설문 7명 중 5명이 사후에도 응답했다. 김소연·강수경은 미응답이라
+   전후 비교에서 제외한다.
+
+   주의: 사전 설문의 skills(4점 척도, 도구 숙련도)와 아래 역량 문항
+   (5점 척도, 과업 수행)은 서로 다른 측정 도구다. 하나의 선으로 이으면
+   없는 연속성을 지어내는 것이므로, 같은 개념을 물은 항목(바이브코딩 인지,
+   학습 수요 → 역량)만 직접 비교한다.
+   ───────────────────────────────────────────────────────────── */
+const POST_QUESTIONS = [
+  "클로드코드에 프롬프트를 작성하여 원하는 결과물(코드, 문서, 분석 등)을 얻어낼 수 있다",
+  "클로드코드를 활용하여 업무용 웹페이지나 사내 도구를 직접 만들 수 있다",
+  "클로드코드를 활용하여 내부 전략 및 의사결정을 위한 업무 대시보드를 구축할 수 있다",
+  "클로드코드를 활용하여 반복 업무(보고서 작성, 데이터 정리 등)를 자동화할 수 있다",
+  "클로드코드가 생성한 코드나 결과물의 오류를 검토하고 수정 지시를 내릴 수 있다",
+  "클로드코드를 활용하여 외부 API 연동, 데이터 수집·분석 등 기술적 업무를 수행할 수 있다",
+  "내 업무 프로세스에서 클로드코드로 개선할 수 있는 영역을 구체적으로 파악하고 있다",
+];
+
+const postData = [
+  {
+    name: "구현수",
+    pre: [3, 1, 1, 3, 2, 1, 4], post: [5, 4, 4, 4, 4, 4, 4],
+    understood: true, followUp: true,
+    applyPlan: "매출 대시보드 생성",
+    outcome: "대시보드 생성 test, API연동 시도",
+  },
+  {
+    name: "하유진",
+    pre: [3, 1, 1, 4, 4, 1, 3], post: [4, 5, 5, 4, 4, 4, 4],
+    understood: true, followUp: true,
+    applyPlan: "컨텐츠 지표 수집 자동화 및 분석 대시보드 구축",
+    outcome: "API 연동, 대시보드 제작",
+  },
+  {
+    name: "김민지",
+    pre: [4, 3, 3, 4, 4, 2, 4], post: [5, 4, 4, 4, 4, 4, 4],
+    understood: true, followUp: true,
+    applyPlan: "컨텐츠 성과지표 작성 및 인사이트 도출 자동화 / 컨텐츠 발행 전후 판매율 비교",
+    outcome: "",
+  },
+  {
+    name: "박홍근",
+    pre: [3, 3, 3, 3, 3, 3, 3], post: [3, 3, 3, 3, 3, 3, 3],
+    understood: true, followUp: true,
+    applyPlan: "이미 사용중인 대시보드 더 활성화",
+    outcome: "서버",
+  },
+  {
+    name: "이연주",
+    pre: [4, 4, 3, 4, 4, 4, 4], post: [4, 4, 3, 4, 4, 4, 4],
+    understood: true, followUp: true,
+    applyPlan: "주간 매출 리포터 집계 및 대시보드화",
+    outcome: "",
+  },
+];
+
+const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+const fmt1 = (v) => v.toFixed(2);
+const withPre = postData.map((p) => {
+  const base = surveyData.find((s) => s.name === p.name);
+  const preM = avg(p.pre), postM = avg(p.post);
+  return {
+    ...p,
+    team: base.team,
+    painPoints: base.painPoints,
+    vibeCoding: base.vibeCoding,
+    coding: base.coding,
+    wantToLearn: base.wantToLearn,
+    preMean: preM, postMean: postM, delta: postM - preM,
+    noChange: p.pre.every((v, i) => v === p.post[i]),
+  };
+});
+
 const skillLevelColor = (level) => {
   if (level === "능숙함") return { bg: "#dcfce7", text: "#166534", dot: "#22c55e" };
   if (level === "약간 할 수 있음") return { bg: "#fef9c3", text: "#854d0e", dot: "#eab308" };
@@ -151,7 +227,51 @@ const PieChart = ({ data, title, size = 160 }) => {
   );
 };
 
-const tabs = ["개인별 프로필", "역량 진단 매트릭스", "종합 분석"];
+/* 교육 전후 변화 탭에서만 쓰는 조각들 */
+const StatTile = ({ label, before, after, note, highlight }) => (
+  <div style={{
+    background: highlight ? "#eff6ff" : "#fff",
+    border: `1px solid ${highlight ? "#bfdbfe" : "#e5e7eb"}`,
+    borderRadius: 12, padding: 18,
+  }}>
+    <p style={{ fontSize: 12, fontWeight: 700, color: "#6b7280", margin: "0 0 10px", letterSpacing: 0.3 }}>{label}</p>
+    <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+      <span style={{ fontSize: 15, color: "#9ca3af", textDecoration: "line-through" }}>{before}</span>
+      <span style={{ fontSize: 13, color: "#9ca3af" }}>→</span>
+      <span style={{ fontSize: 24, fontWeight: 800, color: highlight ? "#1d4ed8" : "#111827" }}>{after}</span>
+    </div>
+    {note && <p style={{ fontSize: 12, color: "#6b7280", margin: "8px 0 0", lineHeight: 1.5 }}>{note}</p>}
+  </div>
+);
+
+/* 1–5 척도 위의 사전/사후 위치를 한 줄로 보여주는 트랙 */
+const ScaleTrack = ({ pre, post }) => {
+  const pct = (v) => ((v - 1) / 4) * 100;
+  const changed = pre !== post;
+  return (
+    <div style={{ position: "relative", height: 18, flex: 1, minWidth: 90 }}>
+      <div style={{ position: "absolute", top: 8, left: 0, right: 0, height: 2, background: "#e5e7eb", borderRadius: 2 }} />
+      {changed && (
+        <div style={{
+          position: "absolute", top: 8, height: 2, borderRadius: 2, background: "#93c5fd",
+          left: `${Math.min(pct(pre), pct(post))}%`, width: `${Math.abs(pct(post) - pct(pre))}%`,
+        }} />
+      )}
+      {changed && (
+        <span style={{
+          position: "absolute", top: 5, left: `${pct(pre)}%`, width: 8, height: 8, marginLeft: -4,
+          borderRadius: "50%", background: "#cbd5e1", border: "2px solid #fff",
+        }} />
+      )}
+      <span style={{
+        position: "absolute", top: 4, left: `${pct(post)}%`, width: 10, height: 10, marginLeft: -5,
+        borderRadius: "50%", background: "#1d4ed8", border: "2px solid #fff",
+      }} />
+    </div>
+  );
+};
+
+const tabs = ["교육 전후 변화", "개인별 프로필", "역량 진단 매트릭스", "종합 분석"];
 
 export default function SurveyDashboard() {
   const [activeTab, setActiveTab] = useState(0);
@@ -167,8 +287,12 @@ export default function SurveyDashboard() {
   return (
     <div style={{ fontFamily: "'Pretendard', -apple-system, sans-serif", maxWidth: 920, margin: "0 auto", padding: "28px 20px" }}>
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: "#111827", margin: 0 }}>파사드패턴 AI/AX 교육 사전설문 결과</h1>
-        <p style={{ fontSize: 14, color: "#6b7280", margin: "4px 0 0" }}>응답자 {surveyData.length}명 · 2026.07.02 ~ 07.07</p>
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: "#111827", margin: 0 }}>파사드패턴 AI/AX 교육 결과</h1>
+        <p style={{ fontSize: 14, color: "#6b7280", margin: "4px 0 0" }}>
+          사전설문 {surveyData.length}명 · 2026.07.02~07.07
+          <span style={{ margin: "0 8px", color: "#d1d5db" }}>|</span>
+          사후설문 {postData.length}명 · 07.13~07.16
+        </p>
       </div>
 
       <div style={{ display: "flex", gap: 4, marginBottom: 24, borderBottom: "2px solid #e5e7eb" }}>
@@ -184,6 +308,164 @@ export default function SurveyDashboard() {
       </div>
 
       {activeTab === 0 && (
+        <div style={{ display: "grid", gap: 24 }}>
+
+          {/* 핵심 전환 */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
+            <StatTile highlight label="바이브코딩 직접 활용" before="0명 / 5명" after="5명 / 5명"
+              note="교육 전 5명 전원이 해본 적 없음 (2명은 용어 자체를 처음 들음)" />
+            <StatTile label="역량 자기평가 평균" before="2.97" after="3.89"
+              note="7개 문항 · 5점 척도 · +0.91" />
+            <StatTile label="코딩 경험 없이 시작" before="3명 / 5명" after="전원 산출물 계획 수립"
+              note="박홍근·김민지·이연주는 사전 설문에서 코딩 경험 '전혀 없음'" />
+            <StatTile label="후속 활용 의향" before="—" after="5명 / 5명"
+              note="Slack Follow-Up 참여 및 지속 활용 의향" />
+          </div>
+
+          {/* 바이브코딩 인지 전환 */}
+          <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
+            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 4px" }}>바이브코딩 인지도 전환</h3>
+            <p style={{ fontSize: 12.5, color: "#6b7280", margin: "0 0 16px", lineHeight: 1.6 }}>
+              사전 설문(7/2~7/7)과 사후 설문(7/13~7/16)이 <b style={{ color: "#374151" }}>같은 개념을 같은 사람에게</b> 두 시점에 물은 항목입니다.
+            </p>
+            <div style={{ display: "grid", gap: 8 }}>
+              {withPre.map((p) => (
+                <div key={p.name} style={{
+                  display: "grid", gridTemplateColumns: "84px 1fr auto 1fr", alignItems: "center",
+                  gap: 12, padding: "10px 14px", background: "#f9fafb", borderRadius: 8,
+                }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: "#111827" }}>{p.name}</span>
+                  <span style={{
+                    fontSize: 12, padding: "4px 10px", borderRadius: 10, textAlign: "center",
+                    background: p.vibeCoding === "처음 듣는다" ? "#fee2e2" : "#fef9c3",
+                    color: p.vibeCoding === "처음 듣는다" ? "#991b1b" : "#854d0e",
+                  }}>{p.vibeCoding}</span>
+                  <span style={{ fontSize: 13, color: "#9ca3af" }}>→</span>
+                  <span style={{
+                    fontSize: 12, fontWeight: 600, padding: "4px 10px", borderRadius: 10, textAlign: "center",
+                    background: "#dcfce7", color: "#166534",
+                  }}>스스로 할 수 있다</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 페인포인트 → 적용 계획 */}
+          <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
+            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 4px" }}>사전 페인포인트 → 교육 후 적용 계획</h3>
+            <p style={{ fontSize: 12.5, color: "#6b7280", margin: "0 0 16px", lineHeight: 1.6 }}>
+              교육 전 스스로 꼽은 문제를, 교육 후 무엇으로 풀겠다고 했는지 나란히 놓았습니다.
+            </p>
+            <div style={{ display: "grid", gap: 12 }}>
+              {withPre.map((p) => (
+                <div key={p.name} style={{ border: "1px solid #f3f4f6", borderRadius: 10, padding: 14 }}>
+                  <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 10 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: "#111827" }}>{p.name}</span>
+                    <span style={{ fontSize: 11.5, color: "#9ca3af" }}>{p.team}</span>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                    <div style={{ background: "#fef2f2", borderRadius: 8, padding: "10px 12px" }}>
+                      <p style={{ fontSize: 11, fontWeight: 700, color: "#991b1b", margin: "0 0 4px" }}>교육 전 · 페인포인트</p>
+                      <p style={{ fontSize: 12.5, color: "#7f1d1d", margin: 0, lineHeight: 1.6 }}>{p.painPoints}</p>
+                    </div>
+                    <div style={{ background: "#f0fdf4", borderRadius: 8, padding: "10px 12px" }}>
+                      <p style={{ fontSize: 11, fontWeight: 700, color: "#166534", margin: "0 0 4px" }}>교육 후 · 적용 계획</p>
+                      <p style={{ fontSize: 12.5, color: "#14532d", margin: 0, lineHeight: 1.6 }}>{p.applyPlan}</p>
+                      {p.outcome && (
+                        <p style={{ fontSize: 11.5, color: "#166534", margin: "6px 0 0", opacity: 0.85 }}>
+                          실습 산출물: {p.outcome}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 참가자별 역량 문항 */}
+          <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
+            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 4px" }}>참가자별 역량 문항 사전/사후</h3>
+            <p style={{ fontSize: 12.5, color: "#6b7280", margin: "0 0 16px", lineHeight: 1.6 }}>
+              사후 설문에서 같은 문장을 <b style={{ color: "#374151" }}>(교육 전) / (교육 후)</b>로 나누어 각각 응답받은 값입니다. 상승폭 순.
+            </p>
+            <div style={{ display: "grid", gap: 14 }}>
+              {withPre.slice().sort((a, b) => b.delta - a.delta).map((p) => (
+                <div key={p.name} style={{
+                  border: `1px ${p.noChange ? "dashed" : "solid"} #e5e7eb`, borderRadius: 10, overflow: "hidden",
+                }}>
+                  <div style={{
+                    display: "flex", justifyContent: "space-between", alignItems: "baseline",
+                    gap: 10, flexWrap: "wrap", padding: "12px 14px", background: "#f9fafb",
+                    borderBottom: "1px solid #e5e7eb",
+                  }}>
+                    <span>
+                      <span style={{ fontSize: 13.5, fontWeight: 700, color: "#111827" }}>{p.name}</span>
+                      <span style={{ fontSize: 11.5, color: "#9ca3af", marginLeft: 8 }}>{p.team}</span>
+                    </span>
+                    <span style={{ fontSize: 12.5, color: "#6b7280" }}>
+                      평균 {fmt1(p.preMean)} → <b style={{ color: "#111827", fontSize: 14 }}>{fmt1(p.postMean)}</b>
+                      <span style={{
+                        marginLeft: 10, fontWeight: 700,
+                        color: p.delta > 0 ? "#15803d" : "#9ca3af",
+                      }}>{p.delta > 0 ? `+${fmt1(p.delta)}` : "변화 없음"}</span>
+                    </span>
+                  </div>
+                  <div>
+                    {POST_QUESTIONS.map((q, k) => {
+                      const a = p.pre[k], b = p.post[k], d = b - a;
+                      return (
+                        <div key={k} style={{
+                          display: "grid", gridTemplateColumns: "28px 1fr 110px 74px 34px",
+                          alignItems: "center", gap: 10, padding: "10px 14px",
+                          borderBottom: k < POST_QUESTIONS.length - 1 ? "1px solid #f3f4f6" : "none",
+                        }}>
+                          <span style={{ fontSize: 11, fontWeight: 700, color: "#9ca3af" }}>Q{k + 1}</span>
+                          <span style={{ fontSize: 12.5, color: "#374151", lineHeight: 1.5 }}>{q}</span>
+                          <ScaleTrack pre={a} post={b} />
+                          <span style={{ fontSize: 12.5, color: "#6b7280", whiteSpace: "nowrap", textAlign: "right" }}>
+                            {a} <span style={{ color: "#d1d5db" }}>→</span> <b style={{ color: "#111827", fontSize: 14 }}>{b}</b>
+                          </span>
+                          <span style={{
+                            fontSize: 12, fontWeight: 700, textAlign: "right",
+                            color: d > 0 ? "#15803d" : "#d1d5db",
+                          }}>{d > 0 ? `+${d}` : "–"}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 읽는 법 */}
+          <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 12, padding: 20 }}>
+            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#92400e", margin: "0 0 12px" }}>이 비교를 읽을 때</h3>
+            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, color: "#78350f", lineHeight: 1.9 }}>
+              <li>
+                사전 설문 7명 중 <b>5명이 사후에도 응답</b>했습니다. 김소연·강수경은 사후 미응답이라
+                전후 비교에서 제외했고, 사전 현황 탭에는 7명 전원이 그대로 있습니다.
+              </li>
+              <li>
+                사전 설문의 역량 진단(VS Code·터미널·DB 등 4점 척도)과 위 역량 문항(5점 척도)은
+                <b> 서로 다른 측정 도구</b>입니다. 두 점수를 하나의 선으로 잇지 않았습니다.
+                직접 비교한 것은 같은 개념을 물은 <b>바이브코딩 인지도</b>와, 사후 설문 안에서
+                전/후를 함께 받은 <b>역량 7문항</b>입니다.
+              </li>
+              <li>
+                박홍근·이연주는 역량 점수를 전 문항 동일하게 적어 수치상 변화가 0입니다.
+                다만 박홍근은 사전에 <b>“데이터 대시보드 부재”</b>라고 했던 것이 사후에
+                <b> “이미 사용중인 대시보드”</b>로 바뀌었습니다. 점수는 안 움직였지만 업무 상태는 달라진 경우로,
+                자기평가 점수만으로 성과를 판단하기 어렵다는 사례입니다.
+              </li>
+              <li>응답자가 5명이므로 백분율보다 <b>실제 인원수</b>가 정확합니다.</li>
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 1 && (
         <div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
             {surveyData.map((d, i) => (
@@ -271,7 +553,7 @@ export default function SurveyDashboard() {
         </div>
       )}
 
-      {activeTab === 1 && (
+      {activeTab === 2 && (
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
             <thead>
@@ -309,7 +591,7 @@ export default function SurveyDashboard() {
         </div>
       )}
 
-      {activeTab === 2 && (
+      {activeTab === 3 && (
         <div style={{ display: "grid", gap: 24 }}>
           <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: "24px 16px" }}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 12 }}>
