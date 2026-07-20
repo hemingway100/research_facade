@@ -164,9 +164,16 @@ const TIME_RANK = { "주 1~2시간": 1, "주 3~5시간": 2, "주 6~10시간": 3,
 const avg = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 const fmt1 = (v) => v.toFixed(2);
 
-/* 문항 k의 사전/사후 전체 평균. 값을 박아두지 않고 postData에서 계산해
+/* 상단 카드는 실습 전 과정을 이수한 참가자만으로 집계한다.
+   일부 세션만 참여한 응답자를 섞으면 '교육을 받았는데 안 늘었다'와
+   '교육을 덜 받았다'가 한 평균에 들어가 해석이 흐려진다.
+   기준이 달라지는 만큼 화면에도 반드시 그 사실을 적는다. */
+const COMPLETERS = postData.filter((p) => !p.partial);
+const EXCLUDED = postData.filter((p) => p.partial);
+
+/* 문항 k의 사전/사후 평균. 값을 박아두지 않고 계산해
    응답이 갱신되면 상단 카드도 함께 따라오게 한다. */
-const itemMean = (k, which) => avg(postData.map((p) => p[which][k]));
+const itemMean = (k, which) => avg(COMPLETERS.map((p) => p[which][k]));
 
 /* 상단 카드에 올릴 문항 — 상승폭 상위 3개(전부 +1.60, '직접 만드는' 역량).
    교육 전 가장 낮았던 영역이 그대로 최대 상승한 지점이라 전후 대비가 가장 크다. */
@@ -436,10 +443,14 @@ export default function SurveyDashboard() {
         <div style={{ display: "grid", gap: 24 }}>
 
           {/* 핵심 전환 */}
+          <p style={{ fontSize: 12, color: "#6b7280", margin: "0 0 10px" }}>
+            실습 전 과정 이수 {COMPLETERS.length}명 기준
+            {EXCLUDED.length > 0 && ` · ${EXCLUDED.map((p) => p.name).join(", ")} 제외`}
+          </p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
             <StatTile highlight
               label="클로드코드 바이브코딩 직접 실행"
-              before="0명" after="5명" />
+              before="0명" after={`${COMPLETERS.length}명`} />
             {HEADLINE_ITEMS.map((k) => (
               <StatTile key={k}
                 label={ITEM_LABELS[k]}
