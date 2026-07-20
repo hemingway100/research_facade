@@ -446,9 +446,11 @@ export default function SurveyDashboard() {
           {/* 카드는 COMPLETERS(실습 완주자) 기준으로 집계한다.
               화면 표기는 빼두었고, 근거는 참가자별 섹션의 '일부 세션 참여' 표시가 담당한다. */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
+            {/* 이 문항은 예/아니오라 5명 전원이 응답했다.
+                역량 점수 카드(완주 4명 기준)와 달리 응답자 5명 전체가 대상이다. */}
             <StatTile highlight
-              label="클로드코드 바이브코딩 직접 실행"
-              before="0명" after={`${COMPLETERS.length}명`} />
+              label="교육 전 바이브코딩 경험"
+              before="0명" after={`${postData.length}명`} />
             {HEADLINE_ITEMS.map((k) => (
               <StatTile key={k}
                 label={ITEM_LABELS[k]}
