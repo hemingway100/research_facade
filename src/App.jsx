@@ -133,6 +133,7 @@ const postData = [
     understood: true, followUp: true,
     applyPlan: "이미 사용중인 대시보드 더 활성화",
     outcome: "서버",
+    note: "이지어드민을 통해 서버, 데이터베이스, API 활용 실습 중심의 교육진행",
   },
   {
     name: "이연주",
@@ -145,6 +146,7 @@ const postData = [
        역량 변화가 0인 것을 '교육 효과 없음'으로 읽으면 안 되는 이유. */
     partial: true,
     partialNote: "업무 일정으로 일부 세션 참여",
+    note: "업무 일정이 겹쳐 실습 후반부에는 함께하지 못했습니다.",
   },
 ];
 
@@ -334,7 +336,7 @@ const ColumnChart = ({ items, max, plotH = 128, capLabel }) => (
   </div>
 );
 
-const tabs = ["교육 전후 설문 결과", "개인별 프로필", "역량 진단 매트릭스", "종합 분석"];
+const tabs = ["교육 전후 설문 결과", "개별 사전 설문 결과", "역량 진단 매트릭스", "종합 분석"];
 
 export default function SurveyDashboard() {
   const [activeTab, setActiveTab] = useState(0);
@@ -491,10 +493,7 @@ export default function SurveyDashboard() {
 
           {/* 참가자별 역량 문항 */}
           <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
-            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 4px" }}>참가자별 역량 문항 사전/사후</h3>
-            <p style={{ fontSize: 12.5, color: "#6b7280", margin: "0 0 16px", lineHeight: 1.6 }}>
-              사후 설문에서 같은 문장을 <b style={{ color: "#374151" }}>(교육 전) / (교육 후)</b>로 나누어 각각 응답받은 값입니다. 상승폭 순.
-            </p>
+            <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 16px" }}>참가자별 역량 문항 사전/사후</h3>
             <div style={{ display: "grid", gap: 14 }}>
               {withPre.slice().sort((a, b) => b.delta - a.delta).map((p) => (
                 <div key={p.name} style={{
@@ -523,12 +522,16 @@ export default function SurveyDashboard() {
                       }}>{p.delta > 0 ? `+${fmt1(p.delta)}` : "변화 없음"}</span>
                     </span>
                   </div>
-                  {p.partial && (
+                  {/* 참가자별 참고 문구. partial(참여 사정)은 주의 톤,
+                      그 외(교육 내용 안내)는 정보 톤으로 구분한다. */}
+                  {p.note && (
                     <p style={{
                       margin: 0, padding: "9px 14px", fontSize: 12, lineHeight: 1.6,
-                      color: "#92400e", background: "#fffbeb", borderBottom: "1px solid #fde68a",
+                      color: p.partial ? "#92400e" : "#1e40af",
+                      background: p.partial ? "#fffbeb" : "#eff6ff",
+                      borderBottom: `1px solid ${p.partial ? "#fde68a" : "#bfdbfe"}`,
                     }}>
-                      업무 일정이 겹쳐 실습 후반부에는 함께하지 못했습니다. 이 점을 감안해 변화량을 읽어주세요.
+                      {p.note}
                     </p>
                   )}
                   <div>
