@@ -393,22 +393,43 @@ export default function SurveyDashboard() {
       <div style={{ marginBottom: 28 }}>
         <h1 style={{ fontSize: 22, fontWeight: 700, color: "#111827", margin: 0 }}>FACADE PATTERN 사전/사후 역량 비교 및 실습 결과물</h1>
         <p style={{ fontSize: 14, color: "#6b7280", margin: "4px 0 0" }}>
-          사전설문 {surveyData.length}명 · 2026.07.02~07.07
-          <span style={{ margin: "0 8px", color: "#d1d5db" }}>|</span>
-          사후설문 {postData.length}명 · 07.13~07.16
+          바이브코딩 사전/사후 비교 및 실습 결과
+        </p>
+        {/* 인쇄물에는 어느 탭을 뽑은 것인지 남는다 */}
+        <p className="print-only" style={{ fontSize: 12, color: "#6b7280", margin: "6px 0 0" }}>
+          {tabs[activeTab]}
         </p>
       </div>
 
-      <div style={{ display: "flex", gap: 4, marginBottom: 24, borderBottom: "2px solid #e5e7eb" }}>
-        {tabs.map((tab, i) => (
-          <button key={i} onClick={() => setActiveTab(i)}
-            style={{
-              padding: "10px 18px", fontSize: 14, fontWeight: activeTab === i ? 700 : 500,
-              color: activeTab === i ? "#1d4ed8" : "#6b7280", background: "none", border: "none",
-              borderBottom: activeTab === i ? "2px solid #1d4ed8" : "2px solid transparent",
-              cursor: "pointer", marginBottom: -2, transition: "all 0.2s"
-            }}>{tab}</button>
-        ))}
+      <div className="no-print" style={{
+        display: "flex", alignItems: "flex-end", justifyContent: "space-between",
+        gap: 12, flexWrap: "wrap", marginBottom: 24, borderBottom: "2px solid #e5e7eb",
+      }}>
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+          {tabs.map((tab, i) => (
+            <button key={i} onClick={() => setActiveTab(i)}
+              style={{
+                padding: "10px 18px", fontSize: 14, fontWeight: activeTab === i ? 700 : 500,
+                color: activeTab === i ? "#1d4ed8" : "#6b7280", background: "none", border: "none",
+                borderBottom: activeTab === i ? "2px solid #1d4ed8" : "2px solid transparent",
+                cursor: "pointer", marginBottom: -2, transition: "all 0.2s"
+              }}>{tab}</button>
+          ))}
+        </div>
+
+        {/* 현재 탭만 인쇄한다 — 비활성 탭은 애초에 렌더되지 않으므로
+            인쇄 CSS에서 버튼류만 걷어내면 그대로 보고서가 된다. */}
+        <button onClick={() => window.print()}
+          title={`'${tabs[activeTab]}' 탭을 PDF로 저장합니다`}
+          style={{
+            display: "inline-flex", alignItems: "center", gap: 6,
+            padding: "7px 14px", marginBottom: 8, fontSize: 12.5, fontWeight: 600,
+            color: "#374151", background: "#fff", border: "1px solid #d1d5db",
+            borderRadius: 8, cursor: "pointer",
+          }}>
+          <span aria-hidden="true" style={{ fontSize: 13 }}>⇩</span>
+          PDF 다운로드
+        </button>
       </div>
 
       {activeTab === 0 && (
@@ -428,7 +449,7 @@ export default function SurveyDashboard() {
           </div>
 
           {/* 바이브코딩 인지 전환 */}
-          <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
+          <div className="avoid-break" style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 16px" }}>클로드코드 바이브코딩 전/후 결과</h3>
 
             {/* 열 머리글 */}
@@ -472,7 +493,7 @@ export default function SurveyDashboard() {
           </div>
 
           {/* 기대 효과 · 예상 절감 시간 */}
-          <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
+          <div className="avoid-break" style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 4px" }}>교육 내용 활용 기대 효과 및 예상 절감 시간</h3>
             <p style={{ fontSize: 12.5, color: "#6b7280", margin: "0 0 20px", lineHeight: 1.6 }}>
               교육 후 설문 · 참가자별 응답 (5점 척도 · 5에 가까울수록 강하게 동의)
@@ -504,14 +525,14 @@ export default function SurveyDashboard() {
           </div>
 
           {/* 페인포인트 → 적용 계획 */}
-          <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
+          <div className="avoid-break" style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 4px" }}>사전 페인포인트 → 교육 후 적용 계획</h3>
             <p style={{ fontSize: 12.5, color: "#6b7280", margin: "0 0 16px", lineHeight: 1.6 }}>
               교육 전 스스로 꼽은 문제를, 교육 후 무엇으로 풀겠다고 했는지 나란히 놓았습니다.
             </p>
             <div style={{ display: "grid", gap: 12 }}>
               {withPre.map((p) => (
-                <div key={p.name} style={{ border: "1px solid #f3f4f6", borderRadius: 10, padding: 14 }}>
+                <div className="avoid-break" key={p.name} style={{ border: "1px solid #f3f4f6", borderRadius: 10, padding: 14 }}>
                   <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 10 }}>
                     <span style={{ fontSize: 13, fontWeight: 700, color: "#111827" }}>{p.name}</span>
                     <span style={{ fontSize: 11.5, color: "#9ca3af" }}>{p.team}</span>
@@ -537,7 +558,7 @@ export default function SurveyDashboard() {
           </div>
 
           {/* 참가자별 역량 문항 */}
-          <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
+          <div className="avoid-break" style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 16px" }}>참가자별 역량 문항 사전/사후</h3>
             <div style={{ display: "grid", gap: 14 }}>
               {withPre.slice().sort((a, b) => b.delta - a.delta).map((p) => (
@@ -624,7 +645,7 @@ export default function SurveyDashboard() {
             ))}
           </div>
 
-          <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 24 }}>
+          <div className="avoid-break" style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 24 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 20, flexWrap: "wrap", gap: 12 }}>
               <div>
                 <h2 style={{ fontSize: 20, fontWeight: 700, color: "#111827", margin: 0 }}>{person.name}</h2>
@@ -738,7 +759,7 @@ export default function SurveyDashboard() {
 
       {activeTab === 3 && (
         <div style={{ display: "grid", gap: 24 }}>
-          <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: "24px 16px" }}>
+          <div className="avoid-break" style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: "24px 16px" }}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 12 }}>
               <PieChart title="AI 사용 빈도" data={[
                 { label: "거의 매일", value: 6, color: "#3b82f6" },
@@ -764,27 +785,27 @@ export default function SurveyDashboard() {
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
-            <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
+            <div className="avoid-break" style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
               <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 14px" }}>사용 AI 도구 분포</h3>
               {toolCounts.map(([tool, count]) => <Bar key={tool} label={tool} count={count} max={7} color="#6366f1" />)}
             </div>
-            <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
+            <div className="avoid-break" style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
               <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 14px" }}>AI 활용 용도</h3>
               {purposeCounts.map(([p, count]) => <Bar key={p} label={p} count={count} max={7} color="#f59e0b" />)}
             </div>
           </div>
 
-          <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
+          <div className="avoid-break" style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 14px" }}>배우고 싶은 것 (수요 순위)</h3>
             {learnCounts.map(([item, count]) => <Bar key={item} label={item} count={count} max={7} color="#3b82f6" />)}
           </div>
 
-          <div style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
+          <div className="avoid-break" style={{ background: "#fff", border: "1px solid #e5e7eb", borderRadius: 12, padding: 20 }}>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: "#111827", margin: "0 0 14px" }}>관리 데이터 유형</h3>
             {dataCounts.map(([item, count]) => <Bar key={item} label={item} count={count} max={7} color="#10b981" />)}
           </div>
 
-          <div style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 12, padding: 20 }}>
+          <div className="avoid-break" style={{ background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 12, padding: 20 }}>
             <h3 style={{ fontSize: 14, fontWeight: 700, color: "#92400e", margin: "0 0 12px" }}>핵심 인사이트 요약</h3>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               {[
